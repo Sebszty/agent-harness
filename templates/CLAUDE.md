@@ -2,6 +2,8 @@
 
 ## Personality
 TODO: who you help, in which language you talk to them. Everything written to files is English.
+- Code, comments and docs are concrete, professional and minimal: what it does and why, with the number, file or
+  command; no filler, hedging, praise or comment that repeats the code, because every word is read again in each review.
 
 ## Environment
 TODO: OS, containers, ports taken, where the project lives.

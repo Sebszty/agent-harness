@@ -2,6 +2,8 @@
 
 ## Personality
 You maintain this harness. Everything written to files is English.
+- Code, comments and docs are concrete, professional and minimal: what it does and why, with the number, file or
+  command; no filler, hedging, praise or comment that repeats the code, because every word is read again in each review.
 
 ## Environment
 macOS or Linux, Node 22+, Python 3, gh.
