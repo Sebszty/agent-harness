@@ -4,7 +4,7 @@
 - Human: repo owner
 - Agent: Claude Code (Opus 5.5)
 - Branch: `main`
-- Status: in progress
+- Status: done
 
 ## Goal
 
@@ -18,7 +18,9 @@
 - [x] 4. doc-check coverage (README Components names every hook, tool, schedule, skill, worker) with eval `doc-check-components-name-every-part`, red on the old doc-check, 279/279 green. Protected paths, so it is a patch for a maintainer, not a commit (see Open ends).
 - [x] 5. `CHANGELOG.md` written back from the git history.
 - [x] 6. `runs/` and `KEEP.md` created, so `hooks/runs-stop.mjs` is on in this repo.
-- [ ] 7. Push `main` after `tools/prepush.sh` passes on it.
+- [x] 7. Push `main` after `tools/prepush.sh` passes on it. Prepush green on 89d640c (278/278 sh, dash, install). The first push failed (no https credentials; the deploy key was not on GitHub); the owner added `~/.ssh/agent_harness_deploy.pub` as a write deploy key, then 89d640c was pushed over SSH. CI run 49236220507: evals success, mutation success.
+- [x] 8. `origin/stage1` deleted after checking it is in `main`.
+- [x] 9. First queue task T-1 (autonomy report) added; ready gate PASS; not picked yet.
 
 ## Log
 
@@ -49,7 +51,6 @@
 - Apply the doc-check coverage patch as maintainer (`HARNESS_MAINTAINER=1`, then `git am`); it is in the session scratchpad.
 - A check that a change to `hooks/`, `tools/`, `skills/` or `factory/` comes with a `CHANGELOG.md` line belongs in
   `tools/prepush.sh` (protected): maintainer work.
-- `origin/stage1` is merged; deleting it is an outward action, not yet asked.
 - Roadmap (README): ticket runner loop, autonomy dashboard, adapters for more CLIs, policy packs, text evals → behaviour evals.
 - Earlier sessions left no record: no transcripts on this machine, an empty memory folder, no `runs/` until now.
 
