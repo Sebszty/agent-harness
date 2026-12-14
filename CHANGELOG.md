@@ -6,6 +6,8 @@ as the change.
 
 ## Unreleased
 
+- Writing rule in `CLAUDE.md`, `templates/CLAUDE.md` and the implement stage: code, comments and docs are concrete,
+  professional and minimal.
 - Run records are on in this repo: `runs/` holds one handoff per session that changes files, and `KEEP.md` holds the
   findings worth keeping; `hooks/runs-stop.mjs` now asks for a record once per session.
 - This changelog.

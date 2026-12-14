@@ -3,7 +3,8 @@
 For each step, wave by wave:
 1. `node tools/flow-check.mjs tasks/<id> implement --step N`: activates the step's edit boundary; refused while a
    dependency is unfinished.
-2. Write the step's test first, then the code. For a bug fix, prove the test with
+2. Write the step's test first, then the code. Code, comments and docs are concrete, professional and minimal:
+   what it does and why, with the number, file or command; no filler, hedging, praise or comment that repeats the code. For a bug fix, prove the test with
    `node tools/redgreen.mjs --base <base> --fix <fixed> --test <test> > tasks/<id>/log/redgreen-AC-NN.txt`.
 3. An edit refused by the boundary guard means the plan was wrong: change PLAN.md, run the plan gate, activate again.
    Do not work around the guard.
