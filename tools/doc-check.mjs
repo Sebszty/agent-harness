@@ -14,7 +14,8 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'log', 'tasks', 'jobs', 'fixtures']);
+// .worktrees: queue tasks' checkouts (tools/queue.mjs); their docs are checked when doc-check runs inside them.
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'log', 'tasks', 'jobs', 'fixtures', '.worktrees']);
 
 /** Markdown files under root, skipping working data and fixtures. */
 export function markdown(root, dir = root) {
