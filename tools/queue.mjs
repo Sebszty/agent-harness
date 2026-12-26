@@ -291,6 +291,8 @@ function pick(_, flags) {
     const running = all.filter((k) => statusOf(k) === 'started');
     const free = slots - running.length;
     if (free <= 0) { console.log(`no free slot: ${running.length}/${slots} started`); return; }
+    // Without an identity the agent's commit fails after all its work, and done sends the task to rework.
+    if (!git(['var', 'GIT_AUTHOR_IDENT']).ok) { console.log('nothing started: git has no identity here; set user.name and user.email (git config), because an agent could not commit'); return; }
     const busy = running.map((k) => taskOf(k).edits);
     const waiting = [];
     for (const k of order(all.filter((x) => statusOf(x) === 'ready'))) {

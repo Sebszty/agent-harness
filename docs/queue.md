@@ -231,6 +231,8 @@ blocks its task.
   title, an Edits glob).
 - *`pick` says "waits T-4: its Edits may overlap"*: a started task's Edits may touch the same files. Wait, or make the
   globs narrower.
+- *`pick` says "nothing started: git has no identity here"*: run `git config user.name` and `git config user.email`
+  in the main checkout; without them an agent's commit fails and `done` sends its finished task to rework.
 - *`pick` says "another pick holds log/queue/pick.lock"*: two picks at once; the lock goes stale after 60 s.
 - *Task blocked with "runner exited ..."*: run the `QUEUE_RUNNER` command by hand. With the default runner,
   `delegate.sh` needs `agent-deck` and `claude`, and exits 3 when the box holds sealed cases it cannot wall off.

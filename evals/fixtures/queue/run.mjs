@@ -4,7 +4,7 @@
 // writes a file. Verbs that need a person run on a pseudo-terminal that types the answer.
 // Prints "<scenario>: ok" or each broken promise; exit 1 when one broke.
 //   node evals/fixtures/queue/run.mjs <scenario>   (add ready pick concurrent dry done-rework review accept log snapshot
-//                                                   gate-copy brief verify people pick-guard lock block-live root)
+//                                                   gate-copy brief verify people pick-guard pick-identity lock block-live root)
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -298,6 +298,15 @@ const scenarios = {
     const last = logOf().at(-1);
     expect(status('T-1') === 'blocked' && /hooks\/protect-guard\.mjs/.test(last.reason), `worktree without the guard not blocked: ${status('T-1')}: ${last.reason}`);
     expect(!readdirSync(RUNS).length && !existsSync(join(P, 'log/queue/claim-T-1')), 'runner launched or claim kept');
+  },
+  'pick-identity'() {
+    addReady('T-1', 'a/**');
+    g('config', 'user.useConfigOnly', 'true');
+    const none = { GIT_AUTHOR_NAME: '', GIT_AUTHOR_EMAIL: '', GIT_COMMITTER_NAME: '', GIT_COMMITTER_EMAIL: '', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+    const r = Q(['pick'], none);
+    expect(status('T-1') === 'ready' && /no identity/.test(r.out) && !readdirSync(RUNS).length, `pick without a git identity started work: ${status('T-1')}: ${r.out}`);
+    Q(['pick']);
+    expect(status('T-1') === 'started', `pick with an identity did not start: ${status('T-1')}`);
   },
   async lock() {
     // Each worktree add ages the lock by 40 s (a git hook moves its mtime back), as a slow add would. Two adds make it
