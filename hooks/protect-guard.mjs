@@ -27,6 +27,11 @@
 // Maintainer switch: HARNESS_MAINTAINER=1 in the environment Claude Code was started with (your shell, or "env" in
 // .claude/settings.local.json, which is itself protected) turns this hook off, so a human can maintain the harness.
 // An agent cannot set it: the variable is read from the hook's own environment, not from the command.
+// Approved maintenance task: when the project is the worktree .worktrees/<KEY> and the main checkout holds
+// log/queue/maintainer-<KEY> (written by schedules/harness-improve.sh after a person's yes; protected like all of
+// log/queue/**), that worktree's own hooks/**, evals/**, harness skills and checker tools may be edited. Its
+// protect-guard.mjs, outward-guard.mjs, outward-tools.json and settings stay refused, because they guard this very
+// session, and so does everything in the main checkout, where the gates run.
 import { lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -46,6 +51,8 @@ const IN_PROJECT = [
   ...['eval', 'eval-scope', 'approve', 'outbox', 'policy', 'flow-check', 'task-file', 'mutate', 'redgreen', 'bound-fetch', 'evidence-check', 'records-check', 'doc-check', 'queue', 'verify-run', 'review-card', 'skill-lock', 'claim'].map((t) => `tools/${t}.mjs`),
   'factory/sealed.mjs', 'factory/two-keys.mjs', 'workers/phone/decide.sh', 'tools/prepush.sh',
 ];
+const WORKTREE_MAINTAINER = ['hooks/**', 'evals/**', `.claude/skills/${SKILLS}/**`, 'tools/*.mjs', 'tools/prepush.sh'];
+const SESSION_GUARDS = ['hooks/protect-guard.mjs', 'hooks/outward-guard.mjs', 'hooks/outward-tools.json'];
 const IN_HOME = ['.sealed', '.sealed/**', '.claude/settings*.json'];
 // Folders and files whose parent folders may not be deleted, moved or chmod-ed as a whole.
 const ANCHORS_PROJECT = ['hooks', '.claude/settings.json', '.claude/skills', 'evals', 'templates/policy.json', 'log/approvals.jsonl', 'log/flow-active', 'log/recheck-stop', 'log/runs-stop', 'log/queue.jsonl', 'log/queue', '.claude/skills.lock.json', '.claude/skill-overrides', 'log/claims.json'];
@@ -81,7 +88,17 @@ export function bases(project) {
   const home = process.env.HOME || homedir();
   const uniq = (xs) => [...new Set(xs)];
   const main = [project, harness].map(mainCheckout).filter(Boolean);
-  return { roots: uniq([project, real(project), harness, real(harness), ...main, ...main.map((m) => real(m))]), homes: uniq([home, real(home)]) };
+  return { roots: uniq([project, real(project), harness, real(harness), ...main, ...main.map((m) => real(m))]), homes: uniq([home, real(home)]),
+    relaxed: maintainerWorktree(project) ? uniq([project, real(project)]) : [] };
+}
+
+/** True when `project` is <main>/.worktrees/<KEY> and <main>/log/queue/maintainer-<KEY> is a plain file. */
+function maintainerWorktree(project) {
+  const main = mainCheckout(project);
+  if (!main) return false;
+  const key = basename(real(project));
+  if (real(project) !== real(join(main, '.worktrees', key))) return false;
+  try { return lstatSync(join(main, 'log', 'queue', `maintainer-${key}`)).isFile(); } catch { return false; }
 }
 
 /** The main checkout of a linked git worktree (its .git is a file "gitdir: <git dir>"), else null: an agent started in
@@ -133,7 +150,8 @@ export function protectedWhy(p, b, destructive = false) {
       for (const root of roots) {
         const rel = inside(root, cand);
         if (rel === null) continue;
-        if (rel && list.some((g) => globRe(g).test(rel))) return rel;
+        const open = (b.relaxed ?? []).includes(root) && !SESSION_GUARDS.includes(rel) && WORKTREE_MAINTAINER.some((g) => globRe(g).test(rel));
+        if (rel && !open && list.some((g) => globRe(g).test(rel))) return rel;
         if (destructive) {
           const holds = anchors.find((a) => rel === '' || a === rel || a.startsWith(rel + '/'));
           if (holds) return `${rel || '.'} (holds ${holds})`;

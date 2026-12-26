@@ -1,0 +1,3 @@
+# Harness improvement every third day at 20:00 local time (days since 1970 divisible by 3; % is escaped for cron).
+# Copy to /etc/cron.d/harness-improve on the always-on box; it replaces harness-review.cron (the review runs inside).
+0 20 * * * dev [ $(( $(date +\%s) / 86400 \% 3 )) -eq 0 ] && HARNESS_PROJECT=/work/project APPROVE_CMD="/work/project/workers/phone/decide.sh --timeout 12h --source harness-improve" /bin/bash /work/project/schedules/harness-improve.sh
