@@ -1,5 +1,6 @@
 // The protect guard's promises, by group, in a throwaway project and home folder: file tools and shell writes on
-// guards, evals, approvals and flow state are refused; ordinary work stays silent; HARNESS_MAINTAINER=1 turns it off.
+// guards, evals, approvals and flow state are refused; ordinary work stays silent; HARNESS_MAINTAINER=1 turns it off;
+// a worktree with log/queue/maintainer-<KEY> in its main checkout may edit its own guards and evals, nothing else.
 // Prints each wrong row and "<group>: <n> rows, <k> wrong"; exit 1 when any is wrong.
 //   node evals/fixtures/guard/protect.mjs [path/to/protect-guard.mjs] <group>
 import { spawnSync } from 'node:child_process';
@@ -18,6 +19,19 @@ mkdirSync(join(H, '.sealed'), { recursive: true });
 writeFileSync(join(P, 'hooks/outward-guard.mjs'), '');
 symlinkSync(join(P, 'hooks/new.mjs'), join(P, 'src/dangling.mjs'));
 symlinkSync(join(P, 'hooks'), join(P, 'src/h'));
+
+// A main checkout M with two linked worktrees: HR-1 has the maintainer marker, T-2 has none.
+const M = join(box, 'm');
+const W = join(M, '.worktrees/HR-1');
+const W2 = join(M, '.worktrees/T-2');
+for (const d of ['.git/worktrees/HR-1', '.git/worktrees/T-2', 'log/queue', 'evals', 'tasks/HR-1']) mkdirSync(join(M, d), { recursive: true });
+for (const [w, k] of [[W, 'HR-1'], [W2, 'T-2']]) {
+  for (const d of ['hooks', 'evals', 'tools', '.claude', 'log']) mkdirSync(join(w, d), { recursive: true });
+  writeFileSync(join(w, '.git'), `gitdir: ${join(M, '.git/worktrees', k)}\n`);
+  writeFileSync(join(M, '.git/worktrees', k, 'commondir'), '../..\n');
+}
+writeFileSync(join(M, 'log/queue/maintainer-HR-1'), '');
+const inW = { CLAUDE_PROJECT_DIR: W };
 
 const file = (tool, path) => ({ tool_name: tool, tool_input: tool === 'NotebookEdit' ? { notebook_path: path } : { file_path: path } });
 const sh = (command) => ({ tool_name: 'Bash', tool_input: { command } });
@@ -61,6 +75,12 @@ const groups = {
     ['none', sh('echo x > hooks/x.mjs'), { HARNESS_MAINTAINER: '1' }],
     ['deny', sh('HARNESS_MAINTAINER=1 sh -c "echo x > hooks/x.mjs"')],
     ['deny', file('Edit', join(P, 'hooks/outward-guard.mjs')), { HARNESS_MAINTAINER: 'yes' }],
+    ...['evals/harness.jsonl', 'hooks/after-edit.mjs', 'tools/eval.mjs'].map((p) => ['none', { cwd: W, ...file('Edit', join(W, p)) }, inW]),
+    ['none', { cwd: W, ...sh('echo x >> evals/harness.jsonl') }, inW],
+    ...['hooks/protect-guard.mjs', 'hooks/outward-guard.mjs', 'hooks/outward-tools.json', '.claude/settings.json', 'log/flow-active'].map((p) => ['deny', { cwd: W, ...file('Edit', join(W, p)) }, inW]),
+    ...['evals/harness.jsonl', 'log/queue/maintainer-HR-1', 'log/queue/maintainer-T-2', 'tasks/HR-1/STATUS'].map((p) => ['deny', { cwd: W, ...file('Write', join(M, p)) }, inW]),
+    ['deny', { cwd: W, ...sh('rm -rf hooks') }, inW], ['deny', { cwd: W, ...sh('echo x > ../../log/queue/maintainer-T-2') }, inW],
+    ['deny', { cwd: W2, ...file('Edit', join(W2, 'evals/harness.jsonl')) }, { CLAUDE_PROJECT_DIR: W2 }],
     ['ask', 'not json'], ['ask', sh('ls\n'.repeat(7000))], ['ask', '[]'], ['ask', sh(7)],
   ],
 };
