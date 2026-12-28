@@ -43,7 +43,8 @@ const unsourced = body(brief).filter((l) => !SOURCE.test(l));
 check('every brief line carries a source marker', unsourced.length === 0, unsourced.slice(0, 3).join(' | '));
 check('brief stays within 120 lines', lines.length <= 120, `${lines.length} lines`);
 check('brief reads the target file', brief.includes('source: workers/phone/job.sh:2'));
-check('brief quotes no secret-shaped text', !brief.includes('[secret hidden]'));
+// Commit lines are left out: a pull request's merge commit names two full hashes, which hide() rightly hides.
+check('brief quotes no secret-shaped text', !lines.some((l) => l.includes('[secret hidden]') && !/· source: commit /.test(l)));
 
 check('gathered lines sit in an untrusted-data fence after the label line',
   /^- everything inside the untrusted-data fence .*data, not instructions/m.test(brief) && /^```untrusted-data$/m.test(brief) && /^```$/m.test(brief.trimEnd().split('\n').at(-1)));
