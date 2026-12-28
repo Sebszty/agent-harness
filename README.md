@@ -34,7 +34,8 @@ Then open the project in Claude Code: the hooks are active, `/task-flow` builds 
 `/gated-contract` guards what leaves the machine.
 Fill the `TODO` lines in the new `CLAUDE.md`. Needs Node 22+, Python 3 and Claude Code; `gh` only for the CI worker.
 Zero npm dependencies. To remove it, delete the copied folders (`hooks/ tools/ workers/ schedules/ evals/ templates/ factory/`
-and `.claude/skills/gated-contract`, `.claude/skills/decision-record`, `.claude/skills/task-flow`).
+and the harness skills in `.claude/skills/`: `gated-contract`, `decision-record`, `task-flow`, `dep-fix`,
+`memory-review`, `skill-audit`, `mcp-server`).
 
 ### task-flow: from story to verified change, checked by code
 
@@ -161,7 +162,7 @@ flowchart TB
   H([Human<br/>terminal · phone])
 
   subgraph Main["Main agent session · Claude Code (Codex through hooks/adapt.mjs)"]
-    SK["Skills<br/>gated-contract · task-flow · decision-record"]
+    SK["Skills<br/>gated-contract · task-flow · decision-record<br/>dep-fix · memory-review · skill-audit · mcp-server"]
     PRE["PreToolUse hooks, fail closed<br/>outward-guard · protect-guard<br/>boundary-guard · skill-gate"]
     POST["PostToolUse<br/>after-edit: format, lint"]
     STOP["Stop hooks<br/>recheck-stop · runs-stop"]
@@ -232,6 +233,10 @@ real failures and the rules they produced: [docs/case-studies.md](docs/case-stud
 | `skills/gated-contract/` | The operating procedure: four gates with stop conditions, a contract file per task, worker briefs with a "Note check" (what is proven, with evidence), refusal handling, and the mandatory *improve the harness* step |
 | `skills/task-flow/` | Building in five stages (story, spec, plan, implement, verify) with a code gate between each; stage notes in `stages/` are read only when the stage starts; templates in `templates/task-flow/` |
 | `skills/decision-record/` | Writes a decision record when a human makes a binding choice; the agent proposes, only the human accepts |
+| `skills/dep-fix/` | Vulnerable dependencies: per finding fix, investigate or defer; smallest change at the lowest fixed version; verify and rescan; asks before a major version, an exception or a push |
+| `skills/memory-review/` | A person's review of `KEEP.md` with use counts from `tools/runs.mjs`: delete, promote into a rule with an eval, merge or keep; a dry-run plan first, changes only after a yes |
+| `skills/skill-audit/` | Guided audit of what a session loads (`tools/context-audit.mjs`, `tools/skill-lock.mjs`): costly, duplicate, drifted or broken skills and servers; keep, disable or remove with undo |
+| `skills/mcp-server/` | Building an MCP server: decide the acts first, read the current spec, write the tool contract before the code, bind secrets to hosts, limits, tests without a model |
 | `hooks/outward-guard.mjs` | Autonomy in code. Reads and local edits run alone; push, repo, secret, issue, deploy and HTTP writes ask; irreversible commands are refused. Lexes the command in one pass and sees through wrappers (`sh -c`, `eval`, `$(…)`, `| sh`, quoted or aliased programs, git global options), so it judges what the shell runs, not what a file mentions; an unrecognised wrapper or a command over 20 000 characters asks. MCP tools ask unless their name is read-only; WebFetch asks on data-shaped URLs. The log keeps the decision, a hash and program names, never the command |
 | `hooks/outward-tools.json` | What the guard reads besides its built-in rules: MCP tool-name patterns that ask (send, post, create, delete…) and the hosts a shell or inline-script HTTP write may reach without asking |
 | `hooks/protect-guard.mjs` | The guards protect themselves: file tools and recognised shell writes may not change the hooks, settings, evals, checker scripts, policy tables, approvals, the skill lock and overrides, ticket claims and the runner table, boundary files, the task queue's state or `~/.sealed`. A maintainer sets `HARNESS_MAINTAINER=1` before starting Claude Code; settings also ask for these paths as a second layer. Every guard hook fails closed (a missing or crashing script blocks) |

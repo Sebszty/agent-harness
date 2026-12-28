@@ -6,6 +6,11 @@ as the change.
 
 ## Unreleased
 
+- Four task skills, installed with the rest: `dep-fix`, `memory-review`, `skill-audit`, `mcp-server`.
+- `schedules/harness-improve.sh`: the review plus one human gate; after `Approve` the proposal runs as queue task
+  `HR-<yyyymmdd>` whose worktree may edit its own guards and evals (ADR 6). Cron example: `harness-improve.cron`.
+- `tools/queue.mjs pick` starts nothing when git has no identity, because the agent's commit would fail.
+- `tools/doc-check.mjs` skips `.worktrees/`.
 - Writing rule in `CLAUDE.md`, `templates/CLAUDE.md` and the implement stage: code, comments and docs are concrete,
   professional and minimal.
 - Run records are on in this repo: `runs/` holds one handoff per session that changes files, and `KEEP.md` holds the
