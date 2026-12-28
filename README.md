@@ -2,7 +2,7 @@
 
 **Guardrails, gates and evals for coding agents — enforced in code, not in the prompt.**
 
-[![evals](https://github.com/ssztyper/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/ssztyper/agent-harness/actions/workflows/ci.yml)
+[![evals](https://github.com/Sebszty/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Sebszty/agent-harness/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 [![sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa.svg)](https://github.com/sponsors/ssztyper)
@@ -25,7 +25,7 @@ Every rule here exists because an agent really did the thing it now prevents:
 ## Install (1 minute)
 
 ```bash
-git clone https://github.com/ssztyper/agent-harness ~/agent-harness
+git clone https://github.com/Sebszty/agent-harness ~/agent-harness
 ~/agent-harness/install.sh /path/to/your/project   # copies files, never overwrites, prints what it skipped
 cd /path/to/your/project && node tools/eval.mjs evals/harness.jsonl   # every case should pass
 ```
