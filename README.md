@@ -5,7 +5,7 @@
 [![evals](https://github.com/Sebszty/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/Sebszty/agent-harness/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
-[![sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa.svg)](https://github.com/sponsors/ssztyper)
+[![sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa.svg)](https://github.com/sponsors/Sebszty)
 
 You gave your agent a shell, your repo, your CI and your keys. A sentence in the system prompt is all that
 stands between it and `git push --force`, a leaked token, or a test that passes on broken code.
@@ -301,7 +301,7 @@ Ideas and failures from your own agents are the best input: [open an issue](../.
 ## Sponsor
 
 agent-harness is free and MIT licensed. If it saved you from a leaked key, a bad push or a night of debugging,
-please consider [sponsoring the work](https://github.com/sponsors/ssztyper). Sponsorship pays for:
+please consider [sponsoring the work](https://github.com/sponsors/Sebszty). Sponsorship pays for:
 
 - new adapters and policy packs,
 - keeping the guard patterns current as agents gain new tools,
