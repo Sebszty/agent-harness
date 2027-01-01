@@ -245,6 +245,24 @@ function gitLines(w) {
   return out;
 }
 
+// CLIs that take global options before their subcommand. The rules expect the subcommand right after the program name,
+// so `aws --profile prod s3 rm …` or `kubectl -n prod delete …` slipped past them. Whether an option takes a value is
+// not known here, so the rules read the command from each word that can be the subcommand: the first word that is not
+// an option, and while the word before it is an option (it may be that option's value), the next one too.
+const GLOBAL_OPTION_CLIS = /^(aws|kubectl|helm|gh|terraform|tofu|pulumi)$/;
+
+/** The lines the rules read for one call of such a CLI: one per word that can be its subcommand. */
+function optionLines(w) {
+  if (!GLOBAL_OPTION_CLIS.test(w[0])) return [w.join(' ')];
+  const out = [];
+  for (let i = 1; i < w.length; i++) {
+    if (w[i].startsWith('-')) continue;
+    out.push([w[0], ...w.slice(i)].join(' '));
+    if (!w[i - 1].startsWith('-')) break;
+  }
+  return out.length ? out : [w.join(' ')];
+}
+
 const ROOT_OR_HOME = /^(~|\$HOME|\$\{HOME\})?\/*(\.\*|\.|\*)?$/;
 
 /** rm that is recursive (any flag cluster with r/R, or --recursive) on /, /*, ~, ~/, $HOME. */
@@ -327,7 +345,7 @@ function judgeSegment(seg, ctx, config, depth) {
     }
   }
   if (wipesDisk(w)) return { decision: 'deny', reason: 'deletes a whole disk or home folder' };
-  const lines = prog === 'git' ? gitLines([prog, ...args]) : [[prog, ...args].join(' ')];
+  const lines = prog === 'git' ? gitLines([prog, ...args]) : optionLines([prog, ...args]);
   let verdict = null;
   for (const line of lines) {
     const deny = DENY.find(([re]) => re.test(line));
