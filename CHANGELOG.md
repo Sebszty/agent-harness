@@ -7,6 +7,7 @@ as the change.
 ## Unreleased
 
 - README: a line under the badges points to the Teams section.
+- Four working skills: `plain-words`, `rules-for-agents`, `plan-interview`, `smallest-change`.
 - `tools/queue.mjs report`: how tasks went, from the log (first try, sent back, blocked, hours per state, causes).
   A new task's brief names the last three causes, and the scheduled review reads the report.
 - `tools/eval-red.mjs`: a new eval case must fail without its change; `harness-improve` tasks run it in Verify.
