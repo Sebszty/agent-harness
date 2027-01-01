@@ -34,9 +34,9 @@ fi
 
 export QUEUE_BY=harness-improve
 node tools/queue.mjs add "$KEY" "Apply harness review $DAY" \
-  --goal "Apply the proposal in $PROPOSAL: add each rule it lists under Add with its eval case, do each merge or removal it lists, and fix each failing eval it names." \
+  --goal "Apply the proposal in $PROPOSAL: add each rule it lists under Add with its eval case, do each merge or removal it lists, and fix each failing eval it names. Each new eval case must fail without its change (node tools/eval-red.mjs)." \
   --edits "CLAUDE.md,README.md,install.sh,templates/**,skills/**,.claude/skills/**,hooks/**,tools/**,evals/**,schedules/**,docs/**,workers/**,factory/**" \
-  --verify "node tools/eval.mjs evals/harness.jsonl" >> "$LOG" 2>&1 || fail "queue add $KEY refused"
+  --verify "node tools/eval.mjs evals/harness.jsonl && node tools/eval-red.mjs" >> "$LOG" 2>&1 || fail "queue add $KEY refused"
 node tools/queue.mjs ready "$KEY" >> "$LOG" 2>&1 || fail "queue ready $KEY refused"
 mkdir -p log/queue && : > "log/queue/maintainer-$KEY" || fail "cannot write log/queue/maintainer-$KEY"
 node tools/queue.mjs pick >> "$LOG" 2>&1 || fail "queue pick failed"

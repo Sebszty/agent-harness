@@ -231,6 +231,8 @@ blocks its task.
   title, an Edits glob).
 - *`pick` says "waits T-4: its Edits may overlap"*: a started task's Edits may touch the same files. Wait, or make the
   globs narrower.
+- *Which mistakes repeat?* `node tools/queue.mjs report [--since 2026-12-01]` counts, from `log/queue.jsonl`, the tasks
+  that reached review at the first try, were sent back or blocked, the hours in each state, and the causes.
 - *`pick` says "nothing started: git has no identity here"*: run `git config user.name` and `git config user.email`
   in the main checkout; without them an agent's commit fails and `done` sends its finished task to rework.
 - *`pick` says "another pick holds log/queue/pick.lock"*: two picks at once; the lock goes stale after 60 s.

@@ -4,7 +4,7 @@
 // writes a file. Verbs that need a person run on a pseudo-terminal that types the answer.
 // Prints "<scenario>: ok" or each broken promise; exit 1 when one broke.
 //   node evals/fixtures/queue/run.mjs <scenario>   (add ready pick concurrent dry done-rework review accept log snapshot
-//                                                   gate-copy brief verify people pick-guard pick-identity lock block-live root)
+//                                                   gate-copy brief verify people pick-guard pick-identity lock block-live root report lessons)
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -247,6 +247,41 @@ const scenarios = {
     expect(/optional/.test(b) && /done runs the task's Verify command \(true\) itself/.test(b), 'brief does not say verify-run is optional because done runs Verify');
     expect(/queue ready T-1 or queue rework T-1/.test(b) && /not done again/.test(b), 'brief does not say a rework needs a person, not done again');
     expect(b.includes(snap('T-1')), 'brief does not point at the frozen task');
+  },
+  report() {
+    // Four tasks written straight into the log: T-1 first try, T-2 sent back twice for one cause, T-3 blocked, T-4 started.
+    const at = (h) => new Date(Date.UTC(2026, 0, 1, h)).toISOString();
+    const L = (key, h, from, to, reason = '') => JSON.stringify({ at: at(h), key, from, to, by: 'queue', reason });
+    mkdirSync(join(P, 'log'), { recursive: true });
+    writeFileSync(join(P, 'log/queue.jsonl'), [
+      L('T-1', 0, 'ready', 'started'), L('T-1', 2, 'started', 'review'), L('T-1', 5, 'review', 'accepted'),
+      L('T-2', 0, 'ready', 'started'), L('T-2', 1, 'started', 'rework', 'uncommitted changes: 4 files (a, b)'), L('T-2', 3, 'rework', 'ready'),
+      L('T-2', 3, 'ready', 'started'), L('T-2', 4, 'started', 'rework', 'uncommitted changes: 2 files (c)'),
+      L('T-3', 0, 'ready', 'started'), L('T-3', 1, 'started', 'blocked', 'runner exited 1'),
+      L('T-4', 9, 'ready', 'started'), 'not json',
+    ].join('\n') + '\n');
+    const r = Q(['report'], { QUEUE_NOW: at(10) });
+    const want = ['4 tasks: 1 to review at the first try · 1 sent back · 1 blocked · 1 not yet at review',
+      'hours: started 6.0 · review 3.0 · rework 8.0 · blocked 9.0', '  2× uncommitted changes', '  1× runner exited N'];
+    expect(r.code === 0 && r.out.trim() === want.join('\n'), `report: exit ${r.code}:\n${r.out}`);
+    const s = Q(['report', '--since', '2026-01-01T05:00:00Z'], { QUEUE_NOW: at(10) });
+    expect(/^1 tasks since 2026-01-01T05:00:00Z: 0 to review at the first try · 0 sent back · 0 blocked · 1 not yet at review$/m.test(s.out), `report --since: ${s.out}`);
+    expect(Q(['report', '--since', 'soon']).code === 2, 'report --since with no date was not refused');
+  },
+  lessons() {
+    mkdirSync(join(P, 'workers', 'phone'), { recursive: true });
+    writeFileSync(join(P, 'workers/phone/delegate.sh'), `#!/bin/sh\nprintf '%s' "$3" > ${RUNS}/brief\n`);
+    chmodSync(join(P, 'workers/phone/delegate.sh'), 0o755);
+    addReady('T-1', 'a/**');
+    Q(['pick'], { QUEUE_RUNNER: '' });
+    expect(!/Earlier tasks/.test(readFileSync(join(RUNS, 'brief'), 'utf8')), 'brief names earlier setbacks when the log has none');
+    Q(['done', 'T-1']);   // nothing committed: done sends it back
+    expect(status('T-1') === 'rework', `setup: T-1 is ${status('T-1')}, not rework`);
+    addReady('T-2', 'b/**');
+    Q(['pick'], { QUEUE_RUNNER: '' });
+    const b = readFileSync(join(RUNS, 'brief'), 'utf8');
+    const cause = logOf().filter((l) => l.key === 'T-1' && l.to === 'rework').at(-1).reason.split(':')[0].replace(/\b[0-9a-f]{7,40}\b/g, '<commit>').replace(/\d+/g, 'N');
+    expect(b.startsWith('Task T-2') && b.includes(`Earlier tasks here were sent back or blocked for: ${cause}.`), `brief for T-2 does not name why T-1 was sent back (${cause}): ${b.slice(-200)}`);
   },
   verify() {
     // (a) no Verify and no ./verify in the base: refused.

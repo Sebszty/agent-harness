@@ -24,9 +24,9 @@ const stop = (session, edits = ['app.js']) => spawnSync('node', [STOP], { input:
 git('init', '-q');
 writeFileSync(join(root, 'KEEP.md'), [
   '# KEEP', '', '## Findings',
-  '- the API refuses bodies over 1024 bytes · source: a.md:3 · how: ran',
-  '- a CLI started through a symlink skips main · source: b.md:9 · how: ran',
-  '- the API refuses empty names · source: c.md:1 · how: read', '',
+  '- When you send a body: the API refuses bodies over 1024 bytes · source: a.md:3 · how: ran',
+  '- When you start a CLI: a CLI started through a symlink skips main · source: b.md:9 · how: ran',
+  '- Before you name a thing: the API refuses empty names · source: c.md:1 · how: read', '',
 ].join('\n'));
 writeFileSync(join(root, 'app.js'), 'x\n');
 git('add', '-A');
@@ -66,9 +66,9 @@ t('used: counts each use against its finding; --stale lists the unused ones and 
   const before = readFileSync(join(root, 'KEEP.md'), 'utf8');
   const r = runs(['used']);
   assert.equal(r.status, 0, r.stdout);
-  assert.match(r.stdout, /^1 use, last \d{4}-\d{2}-\d{2}: - a CLI started through a symlink/m);
+  assert.match(r.stdout, /^1 use, last \d{4}-\d{2}-\d{2}: - When you start a CLI: a CLI started through a symlink/m);
   const s = runs(['used', '--stale', '30']);
-  assert.match(s.stdout, /unused since ever: - the API refuses bodies/);
+  assert.match(s.stdout, /unused since ever: - When you send a body: the API refuses bodies/);
   assert.match(s.stdout, /2\/3 findings not used/);
   assert.equal(readFileSync(join(root, 'KEEP.md'), 'utf8'), before);
   assert.equal(runs(['used', '--stale', 'x']).status, 2);

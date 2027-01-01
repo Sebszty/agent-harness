@@ -12,6 +12,8 @@
 //   node tools/queue.mjs accept <KEY> [--by <name>]       a person only; never merges or pushes, prints the commands
 //   node tools/queue.mjs rework <KEY> "<note>" [--by <name>]   a person only; note to REVIEW.md, back to ready
 //   node tools/queue.mjs block <KEY> "<reason>"   a person only   |   status [<KEY>]
+//   node tools/queue.mjs report [--since <yyyy-mm-dd>]   from the log alone: how many tasks reached review at the first
+//                        try, were sent back or blocked, the hours spent in each state, and the causes, most frequent first
 // Layout: <root>/tasks/<KEY>/{TASK.md,STATUS,REVIEW.md,REVIEW-CARD.md}; root is QUEUE_ROOT, else the main checkout of
 // the cwd's git repo (also from inside a linked worktree such as .worktrees/<KEY>), else the cwd. The main checkout is
 // found from `git rev-parse --git-common-dir`: its parent when it is named .git, else the common dir's core.worktree
@@ -246,19 +248,26 @@ function order(list) {
 /** The base commit recorded at pick for this task (the last started line that has one). */
 const baseOf = (k) => logLines().filter((l) => l.key === k && l.to === 'started' && l.base).at(-1)?.base ?? null;
 
+// Why a task did not go straight to review: its log reason up to the first colon, with keys, commits and counts
+// replaced, so equal causes group ("uncommitted changes: 4 files" and "...: 2 files" are one cause).
+const causeOf = (reason) => String(reason ?? '').split(':')[0].replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, '<KEY>').replace(/\b[0-9a-f]{7,40}\b/g, '<commit>').replace(/\d+/g, 'N').trim().slice(0, 80) || 'no reason recorded';
+const setbacks = (lines) => lines.filter((l) => l.to === 'rework' || l.to === 'blocked');
+
 /** The agent's brief for the default runner. */
 export function brief(k, wt) {
   const t = taskOf(k);
   const T = taskDir(k);
   const tool = (n) => join(root, 'tools', n);
   const verify = t.verify ? `done runs the task's Verify command (${t.verify}) itself` : "done runs the base commit's ./verify itself";
+  const earlier = [...new Set(setbacks(logLines()).filter((l) => l.key !== k).map((l) => causeOf(l.reason)))].slice(-3);
   return `Task ${k}: ${t.title}. Read ${snapFile(k)} (the task as it was made ready; TASK.md edits after that are not used) and, if it exists, ${join(T, 'REVIEW.md')} (notes from an earlier review: address each). `
     + `Work only in the git worktree ${wt} (branch task/${k}) and change only files matching its Edits: ${t.edits.join(', ')}. `
     + `The task folder is ${T} (not a copy in the worktree): write STORY.md, SPEC.md, PLAN.md and EVIDENCE.md there. `
     + `Follow the task-flow skill (story, spec, plan, implement, verify; each stage passes node ${tool('flow-check.mjs')} ${T} <stage>, run from the worktree, before the next). `
     + `Commit your work on the branch and leave the worktree clean. Running node ${tool('verify-run.mjs')} ${T} --repo ${wt} -- <test command> is optional, for yourself: ${verify} and trusts no receipt you made. `
     + `Finish with: node ${tool('queue.mjs')} done ${k} (this exact path, the main checkout's copy; a copy in the worktree is refused). It writes the review card. `
-    + `If it sends the task back (rework), stop: the reason is in ${join(T, 'REVIEW.md')}, and the next step is a person's queue ready ${k} or queue rework ${k} "<note>", not done again.`;
+    + `If it sends the task back (rework), stop: the reason is in ${join(T, 'REVIEW.md')}, and the next step is a person's queue ready ${k} or queue rework ${k} "<note>", not done again.`
+    + (earlier.length ? ` Earlier tasks here were sent back or blocked for: ${earlier.join('; ')}. Check yours for each before done.` : '');
 }
 
 function startWorktree(k, base) {
@@ -471,8 +480,31 @@ function status([k]) {
   console.log(STATES.filter((s) => n[s]).map((s) => `${n[s]} ${s}`).join(' · ') || 'no tasks');
 }
 
-const COMMANDS = { add, ready, pick, done, review, accept, rework, block, status };
-const VALUE_FLAGS = new Set(['goal', 'edits', 'priority', 'slots', 'repo', 'by', 'verify']);
+function report(_, flags) {
+  const now = Date.parse(process.env.QUEUE_NOW ?? '') || Date.now();
+  const since = flags.since ? Date.parse(flags.since) : 0;
+  if (Number.isNaN(since)) bad('--since takes a date, such as 2026-12-01');
+  const byKey = new Map();
+  for (const l of logLines()) byKey.set(l.key, [...(byKey.get(l.key) ?? []), l]);
+  const tasks = [...byKey.values()].filter((ls) => Date.parse(ls[0].at) >= since);
+  const n = { first: 0, back: 0, blocked: 0, open: 0 }, hours = {}, causes = new Map();
+  for (const ls of tasks) {
+    const to = ls.map((l) => l.to);
+    n[to.includes('rework') ? 'back' : to.includes('blocked') ? 'blocked' : to.includes('review') || to.includes('accepted') ? 'first' : 'open']++;
+    ls.forEach((l, i) => {
+      if (l.to === 'accepted') return;
+      hours[l.to] = (hours[l.to] ?? 0) + ((ls[i + 1] ? Date.parse(ls[i + 1].at) : now) - Date.parse(l.at)) / 3.6e6;
+    });
+    for (const l of setbacks(ls)) causes.set(causeOf(l.reason), (causes.get(causeOf(l.reason)) ?? 0) + 1);
+  }
+  console.log(`${tasks.length} tasks${flags.since ? ` since ${flags.since}` : ''}: ${n.first} to review at the first try · ${n.back} sent back · ${n.blocked} blocked · ${n.open} not yet at review`);
+  const shown = ['ready', 'started', 'review', 'rework', 'blocked'].filter((s) => hours[s]);
+  if (shown.length) console.log(`hours: ${shown.map((s) => `${s} ${hours[s].toFixed(1)}`).join(' · ')}`);
+  for (const [c, k] of [...causes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) console.log(`  ${k}× ${c}`);
+}
+
+const COMMANDS = { add, ready, pick, done, review, accept, rework, block, status, report };
+const VALUE_FLAGS = new Set(['goal', 'edits', 'priority', 'slots', 'repo', 'by', 'verify', 'since']);
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, ...rest] = process.argv.slice(2);
