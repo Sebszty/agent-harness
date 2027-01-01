@@ -18,7 +18,7 @@ A plan fails on the decision nobody made. Find those before any code.
 5. **Stop when** every decision has an answer or the person says a decision waits, and say which ones wait.
    Do not ask about what you can choose and undo cheaply: choose, and note it.
 6. **Write the result where the work reads it**: the goal, edits and checks into the task (`tasks/<KEY>/TASK.md`
-   or the contract), and each binding choice as a decision record with the `decision-record` skill.
+   or the contract), and each binding choice as a decision record (`templates/decision-record.md`).
    Report the decisions in one list: decided, chosen by you, still open.
 
 Headless run (nobody can answer): ask nothing. Take the recommended option for each decision, list them as

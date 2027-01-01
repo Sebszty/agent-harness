@@ -15,7 +15,8 @@ macOS or Linux, Node 22+, Python 3, gh.
 - `hooks/`, `tools/`, `workers/`, `schedules/`, `evals/`: see the harness README.
 
 ## Discovery
-- A task someone outside accepts or refuses starts with the skill `gated-contract`; follow its gates in order.
+- A task someone outside accepts or refuses: restate it with quotes from its source, and check the outcome live before
+  every submission, because written files are not the outcome.
 
 ## Boundaries
 - Ask before every outward action (push, repo, secret, issue, deploy, message); one yes covers one action,

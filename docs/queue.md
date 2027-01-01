@@ -92,7 +92,7 @@ node tools/queue.mjs ready T-1     # runs flow-check ready; PASS → ready, else
 ```
 
 To add `Open:` / `Answer:` lines or `Assumed:` notes, edit `TASK.md` before `ready`
-(`skills/task-flow/stages/ready.md` says what the gate wants).
+(the header of `tools/task-file.mjs` says what the gate wants).
 
 During the day, start work from cron (one place only, Mac or always-on box):
 

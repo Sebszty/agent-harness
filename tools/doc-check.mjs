@@ -3,7 +3,7 @@
 //  budget  Instruction files load into every session, so their size is a cost paid each time: CLAUDE.md files over
 //          --max-words (default 600) fail, and so does a skill whose description (loaded at start) is over
 //          --max-description characters (default 400). A rule that needs more words belongs in code or an eval.
-//  links   A path a doc names must exist: backticked repo paths (`tools/eval.mjs`, `skills/task-flow/`) and relative
+//  links   A path a doc names must exist: backticked repo paths (`tools/eval.mjs`, `skills/memory-review/`) and relative
 //          Markdown links. A moved file otherwise leaves an agent following a dead pointer. Only paths under the
 //          repo's own top-level folders are checked; placeholders (<id>, *, $VAR, ~) and install-time paths
 //          (log/, tasks/, jobs/, .claude/skills/) are skipped, and so are paths git ignores (generated after a run).
