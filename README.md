@@ -7,6 +7,9 @@
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 [![sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa.svg)](https://github.com/sponsors/Sebszty)
 
+**For teams:** rule presets for GitLab, GitHub, AWS, Stripe and Jira, a log-only rollout and CI templates come with the
+[Team License](#teams) ($299, one-time).
+
 You gave your agent a shell, your repo, your CI and your keys. A sentence in the system prompt is all that
 stands between it and `git push --force`, a leaked token, or a test that passes on broken code.
 **agent-harness moves those rules into hooks and scripts the model cannot talk its way around** — and tests
