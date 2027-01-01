@@ -6,6 +6,8 @@ as the change.
 
 ## Unreleased
 
+- Outward guard: global options before a subcommand no longer hide it (`aws --profile prod s3 rm`, `kubectl -n prod
+  delete`, `gh -R o/r pr merge`, `helm -n`, `terraform -chdir=`, `pulumi -C`).
 - README: a line under the badges points to the Teams section.
 - Four working skills: `plain-words`, `rules-for-agents`, `plan-interview`, `smallest-change`.
 - `tools/queue.mjs report`: how tasks went, from the log (first try, sent back, blocked, hours per state, causes).
