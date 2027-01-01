@@ -6,6 +6,8 @@ as the change.
 
 ## Unreleased
 
+- Outward guard: global options before a subcommand no longer hide it (`aws --profile prod s3 rm`, `kubectl -n prod
+  delete`, `gh -R o/r pr merge`, `helm -n`, `terraform -chdir=`, `pulumi -C`).
 - README: a line under the badges points to the Teams section.
 - README: the Teams section names the launch code `FIRST20` ($149 for the first 20 teams).
 - Claude Code plugin: `.claude-plugin/plugin.json` and `marketplace.json` install the outward guard and the `dep-fix`

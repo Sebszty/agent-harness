@@ -126,7 +126,6 @@ so these run without a question:
 glab mr merge 12                          # no glab rules
 stripe refunds create --charge ch_1       # no stripe rules
 jira issue move APP-1 Done                # no jira rules
-aws --profile prod s3 rm s3://bucket/key  # the rule expects the service right after "aws"
 ```
 
 The **agent-harness Team License** ($299, one-time, one team in one company, any number of repositories) is a private
