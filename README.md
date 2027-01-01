@@ -137,7 +137,7 @@ repository with the Team Pack:
 - 12 months of updates.
 
 [Buy the Team License](https://buy.polar.sh/polar_cl_DDba0Vence1nLgUdMi9slEHnwrFgIiZCWjSei1k6jJM) · refunds within 14
-days. Everything in this repository stays free and MIT.
+days. The first 20 teams pay $149 with the code `FIRST20`. Everything in this repository stays free and MIT.
 
 ## Why
 
