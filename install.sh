@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy the harness into a project: hooks, tools, workers, schedules, evals, templates, five skills (memory-review,
-# plain-words, rules-for-agents, plan-interview, smallest-change), hook settings and a CLAUDE.md template. Never
+# Copy the harness into a project: hooks, tools, workers, schedules, evals, templates, four skills (memory-review,
+# plain-words, plan-interview, smallest-change), hook settings and a CLAUDE.md template. Never
 # overwrites an existing file; prints what it skipped.
 # usage: ./install.sh [--merge-by-hand] <project dir>
 # The guard wiring is all or nothing: .claude/settings.json points hooks at scripts (hooks/*.mjs, factory/*.mjs), and a
@@ -40,7 +40,7 @@ if [ -n "${conflicts// /}" ]; then
 fi
 
 for d in hooks tools workers schedules evals templates factory; do copy "$d" "$d"; done
-for s in memory-review plain-words rules-for-agents plan-interview smallest-change; do copy "skills/$s" ".claude/skills/$s"; done
+for s in memory-review plain-words plan-interview smallest-change; do copy "skills/$s" ".claude/skills/$s"; done
 if [ -z "${conflicts// /}" ]; then
   copy "$settings" "$settings"
   for s in $scripts; do [ -f "$dst/$s" ] || { echo "error: $settings points at $s, which was not installed"; rm -f "$dst/$settings"; exit 3; }; done

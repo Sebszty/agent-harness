@@ -36,7 +36,7 @@ cd /path/to/your/project && node tools/eval.mjs evals/harness.jsonl   # every ca
 Then open the project in Claude Code: the hooks are active, and `tools/flow-check.mjs` gates a change stage by stage.
 Fill the `TODO` lines in the new `CLAUDE.md`. Needs Node 22+, Python 3 and Claude Code; `gh` only for the CI worker.
 Zero npm dependencies. To remove it, delete the copied folders (`hooks/ tools/ workers/ schedules/ evals/ templates/ factory/`
-and the harness skills in `.claude/skills/`: `memory-review`, `plain-words`, `rules-for-agents`, `plan-interview`,
+and the harness skills in `.claude/skills/`: `memory-review`, `plain-words`, `plan-interview`,
 `smallest-change`).
 
 Only want the guard that asks before a push, deploy, secret change or HTTP write? It installs as a Claude Code plugin,
@@ -132,7 +132,8 @@ repository with the Team Pack:
 - a team guard with rule presets for GitLab, GitHub, AWS, Stripe and Jira: it asks before a merge request, a pipeline
   run, a refund or an IAM change, and refuses what cannot be undone;
 - a log-only mode, to watch the rules for a week before they block anyone;
-- six skills: `task-flow`, `gated-contract`, `decision-record`, `dep-fix`, `skill-audit`, `mcp-server`;
+- seven skills: `task-flow`, `gated-contract`, `decision-record`, `dep-fix`, `skill-audit`, `mcp-server`,
+  `rules-for-agents`;
 - an alone / ask / never table and a secret-hosts file per platform;
 - GitLab CI and GitHub Actions jobs, a rollout guide and a managed-settings example;
 - 12 months of updates.
@@ -198,7 +199,7 @@ flowchart TB
   H([Human<br/>terminal · phone])
 
   subgraph Main["Main agent session · Claude Code (Codex through hooks/adapt.mjs)"]
-    SK["Skills<br/>memory-review · plain-words · rules-for-agents<br/>plan-interview · smallest-change"]
+    SK["Skills<br/>memory-review · plain-words<br/>plan-interview · smallest-change"]
     PRE["PreToolUse hooks, fail closed<br/>outward-guard · protect-guard<br/>boundary-guard · skill-gate"]
     POST["PostToolUse<br/>after-edit: format, lint"]
     STOP["Stop hooks<br/>recheck-stop · runs-stop"]
@@ -268,7 +269,6 @@ real failures and the rules they produced: [docs/case-studies.md](docs/case-stud
 |---|---|
 | `skills/memory-review/` | A person's review of `KEEP.md` with use counts from `tools/runs.mjs`: delete, promote into a rule with an eval, merge or keep; a dry-run plan first, changes only after a yes |
 | `skills/plain-words/` | Text people read (docs, commits, pull request text, comments): one job per text, the result first, exact names, and a list of filler to cut |
-| `skills/rules-for-agents/` | Text an agent follows: code before prose, one place per rule, "when, what, why", a description that works as a trigger, and a case that fails first (`tools/eval-red.mjs`) |
 | `skills/plan-interview/` | Interviews the person until no decision in a plan is open: one question at a time with a recommended answer; headless runs take the recommendation and list it as an assumption |
 | `skills/smallest-change/` | The least code that fully meets the requirement; deliberate shortcuts are marked `shortcut:` with the condition that removes them, so `grep` lists the debt |
 | `hooks/outward-guard.mjs` | Autonomy in code. Reads and local edits run alone; push, repo, secret, issue, deploy and HTTP writes ask; irreversible commands are refused. Lexes the command in one pass and sees through wrappers (`sh -c`, `eval`, `$(…)`, `| sh`, quoted or aliased programs, git global options), so it judges what the shell runs, not what a file mentions; an unrecognised wrapper or a command over 20 000 characters asks. MCP tools ask unless their name is read-only; WebFetch asks on data-shaped URLs. The log keeps the decision, a hash and program names, never the command |
