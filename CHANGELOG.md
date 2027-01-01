@@ -6,6 +6,8 @@ as the change.
 
 ## Unreleased
 
+- README: a "Teams" section for the paid Team License (team guard with GitLab, GitHub, AWS, Stripe and Jira presets);
+  it names the commands the core guard lets run alone.
 - Four task skills, installed with the rest: `dep-fix`, `memory-review`, `skill-audit`, `mcp-server`.
 - `schedules/harness-improve.sh`: the review plus one human gate; after `Approve` the proposal runs as queue task
   `HR-<yyyymmdd>` whose worktree may edit its own guards and evals (ADR 6). Cron example: `harness-improve.cron`.

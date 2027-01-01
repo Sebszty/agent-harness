@@ -104,6 +104,31 @@ agent cannot talk its way around them or forget them.
 
 > Your agent has push rights and your keys. agent-harness makes the rules actually hold, and proves it with tests.
 
+## Teams
+
+The core guard knows `git`, `gh`, `curl` and the cloud CLIs in general. It has no rules for a team's other platforms,
+so these run without a question:
+
+```sh
+glab mr merge 12                          # no glab rules
+stripe refunds create --charge ch_1       # no stripe rules
+jira issue move APP-1 Done                # no jira rules
+aws --profile prod s3 rm s3://bucket/key  # the rule expects the service right after "aws"
+```
+
+The **agent-harness Team License** ($299, one-time, one team in one company, any number of repositories) is a private
+repository with the Team Pack:
+
+- a team guard with rule presets for GitLab, GitHub, AWS, Stripe and Jira: it asks before a merge request, a pipeline
+  run, a refund or an IAM change, and refuses what cannot be undone;
+- a log-only mode, to watch the rules for a week before they block anyone;
+- an alone / ask / never table and a secret-hosts file per platform;
+- GitLab CI and GitHub Actions jobs, a rollout guide and a managed-settings example;
+- 12 months of updates.
+
+[Buy the Team License](https://buy.polar.sh/polar_cl_DDba0Vence1nLgUdMi9slEHnwrFgIiZCWjSei1k6jJM) · refunds within 14
+days. Everything in this repository stays free and MIT.
+
 ## Why
 
 Most agent setups are a long prompt and hope. Prompts drift, get skimmed, and are silently ignored under
