@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Hooks | `hooks/`, wired in `.claude/settings.json` | autonomy for shell and MCP tools (PreToolUse), re-reading sources (Stop) | closed: an outward command without a yes does not run |
 | Tools | `tools/` | evidence (evals, red/green, evidence and record checks, session logs); limits for agents you build (policy table, bound secrets, outbox) | exit code ≠ 0, saved report; a refusal instead of a request |
-| Skill gates | `skills/gated-contract/` | order of work, stop conditions, what counts as done | the agent stops and names the unchecked condition |
+| Stage gates | `tools/flow-check.mjs` | order of work, what counts as done | exit 1 FAIL or 3 INCOMPLETE; the next stage does not start |
 | Instructions | `CLAUDE.md` | defaults and reasons | soft; anything important is also in a lower layer |
 | Schedules | `schedules/` | ambient review without a prompt | proposal file + notification; never edits |
 

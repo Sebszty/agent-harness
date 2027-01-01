@@ -263,7 +263,7 @@ export function brief(k, wt) {
   return `Task ${k}: ${t.title}. Read ${snapFile(k)} (the task as it was made ready; TASK.md edits after that are not used) and, if it exists, ${join(T, 'REVIEW.md')} (notes from an earlier review: address each). `
     + `Work only in the git worktree ${wt} (branch task/${k}) and change only files matching its Edits: ${t.edits.join(', ')}. `
     + `The task folder is ${T} (not a copy in the worktree): write STORY.md, SPEC.md, PLAN.md and EVIDENCE.md there. `
-    + `Follow the task-flow skill (story, spec, plan, implement, verify; each stage passes node ${tool('flow-check.mjs')} ${T} <stage>, run from the worktree, before the next). `
+    + `Work in stages, with the task-flow skill when it is installed (story, spec, plan, implement, verify; each stage passes node ${tool('flow-check.mjs')} ${T} <stage>, run from the worktree, before the next). `
     + `Commit your work on the branch and leave the worktree clean. Running node ${tool('verify-run.mjs')} ${T} --repo ${wt} -- <test command> is optional, for yourself: ${verify} and trusts no receipt you made. `
     + `Finish with: node ${tool('queue.mjs')} done ${k} (this exact path, the main checkout's copy; a copy in the worktree is refused). It writes the review card. `
     + `If it sends the task back (rework), stop: the reason is in ${join(T, 'REVIEW.md')}, and the next step is a person's queue ready ${k} or queue rework ${k} "<note>", not done again.`

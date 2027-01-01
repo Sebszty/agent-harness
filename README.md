@@ -33,12 +33,11 @@ git clone https://github.com/Sebszty/agent-harness ~/agent-harness
 cd /path/to/your/project && node tools/eval.mjs evals/harness.jsonl   # every case should pass
 ```
 
-Then open the project in Claude Code: the hooks are active, `/task-flow` builds a change stage by stage, and
-`/gated-contract` guards what leaves the machine.
+Then open the project in Claude Code: the hooks are active, and `tools/flow-check.mjs` gates a change stage by stage.
 Fill the `TODO` lines in the new `CLAUDE.md`. Needs Node 22+, Python 3 and Claude Code; `gh` only for the CI worker.
 Zero npm dependencies. To remove it, delete the copied folders (`hooks/ tools/ workers/ schedules/ evals/ templates/ factory/`
-and the harness skills in `.claude/skills/`: `gated-contract`, `decision-record`, `task-flow`, `dep-fix`,
-`memory-review`, `skill-audit`, `mcp-server`, `plain-words`, `rules-for-agents`, `plan-interview`, `smallest-change`).
+and the harness skills in `.claude/skills/`: `memory-review`, `plain-words`, `plan-interview`,
+`smallest-change`).
 
 Only want the guard that asks before a push, deploy, secret change or HTTP write? It installs as a Claude Code plugin,
 with nothing copied into the project (Claude Code 2.1.275 or later):
@@ -47,12 +46,12 @@ with nothing copied into the project (Claude Code 2.1.275 or later):
 /plugin install agent-harness --marketplace Sebszty/agent-harness
 ```
 
-The plugin holds `hooks/outward-guard.mjs` and the `dep-fix` skill; the task flow, evals, queue and the other guards
+The plugin holds `hooks/outward-guard.mjs`; the task flow, evals, queue and the other guards
 need the install above.
 
 ### task-flow: from story to verified change, checked by code
 
-One skill, five stages, each checked by code before the next starts:
+Five stages, each checked by code before the next starts:
 - **story**: who, what, why, and what is out of scope;
 - **spec**: acceptance criteria `AC-01`… (one testable sentence, ids never change); the interface kind, and for a UI,
   API, CLI or job at least one criterion for the failure path (`[error]`, `[refuse]`, `[limit]`); decisions with a
@@ -63,9 +62,8 @@ One skill, five stages, each checked by code before the next starts:
   outside the active step;
 - **verify**: every step finished, every AC has a result and the file that shows it, and a review by someone other
   than the builder. `node tools/flow-check.mjs tasks/<id> <stage>` is the gate between stages:
-PASS, FAIL, or INCOMPLETE when evidence is missing, which is never read as a pass. Only the current stage's notes
-are read, so the skill costs one short description at start. `gated-contract` guards what leaves the machine;
-`task-flow` guards building.
+PASS, FAIL, or INCOMPLETE when evidence is missing, which is never read as a pass. Templates are in
+`templates/task-flow/`. The skill that walks an agent through these stages comes with the [Team License](#teams).
 
 ### Queue and review: many short tasks in the morning, one card each in the evening
 
@@ -126,7 +124,6 @@ so these run without a question:
 glab mr merge 12                          # no glab rules
 stripe refunds create --charge ch_1       # no stripe rules
 jira issue move APP-1 Done                # no jira rules
-aws --profile prod s3 rm s3://bucket/key  # the rule expects the service right after "aws"
 ```
 
 The **agent-harness Team License** ($299, one-time, one team in one company, any number of repositories) is a private
@@ -135,12 +132,14 @@ repository with the Team Pack:
 - a team guard with rule presets for GitLab, GitHub, AWS, Stripe and Jira: it asks before a merge request, a pipeline
   run, a refund or an IAM change, and refuses what cannot be undone;
 - a log-only mode, to watch the rules for a week before they block anyone;
+- seven skills: `task-flow`, `gated-contract`, `decision-record`, `dep-fix`, `skill-audit`, `mcp-server`,
+  `rules-for-agents`;
 - an alone / ask / never table and a secret-hosts file per platform;
 - GitLab CI and GitHub Actions jobs, a rollout guide and a managed-settings example;
 - 12 months of updates.
 
 [Buy the Team License](https://buy.polar.sh/polar_cl_DDba0Vence1nLgUdMi9slEHnwrFgIiZCWjSei1k6jJM) · refunds within 14
-days. The first 20 teams pay $149 with the code `FIRST20`. Everything in this repository stays free and MIT.
+days. The first 20 teams pay $149 with the code `FIRST20`. Everything in this repository is free and MIT.
 
 ## Why
 
@@ -200,7 +199,7 @@ flowchart TB
   H([Human<br/>terminal · phone])
 
   subgraph Main["Main agent session · Claude Code (Codex through hooks/adapt.mjs)"]
-    SK["Skills<br/>gated-contract · task-flow · decision-record<br/>dep-fix · memory-review · skill-audit · mcp-server<br/>plain-words · rules-for-agents · plan-interview · smallest-change"]
+    SK["Skills<br/>memory-review · plain-words<br/>plan-interview · smallest-change"]
     PRE["PreToolUse hooks, fail closed<br/>outward-guard · protect-guard<br/>boundary-guard · skill-gate"]
     POST["PostToolUse<br/>after-edit: format, lint"]
     STOP["Stop hooks<br/>recheck-stop · runs-stop"]
@@ -268,15 +267,8 @@ real failures and the rules they produced: [docs/case-studies.md](docs/case-stud
 
 | Path | Role |
 |---|---|
-| `skills/gated-contract/` | The operating procedure: four gates with stop conditions, a contract file per task, worker briefs with a "Note check" (what is proven, with evidence), refusal handling, and the mandatory *improve the harness* step |
-| `skills/task-flow/` | Building in five stages (story, spec, plan, implement, verify) with a code gate between each; stage notes in `stages/` are read only when the stage starts; templates in `templates/task-flow/` |
-| `skills/decision-record/` | Writes a decision record when a human makes a binding choice; the agent proposes, only the human accepts |
-| `skills/dep-fix/` | Vulnerable dependencies: per finding fix, investigate or defer; smallest change at the lowest fixed version; verify and rescan; asks before a major version, an exception or a push |
 | `skills/memory-review/` | A person's review of `KEEP.md` with use counts from `tools/runs.mjs`: delete, promote into a rule with an eval, merge or keep; a dry-run plan first, changes only after a yes |
-| `skills/skill-audit/` | Guided audit of what a session loads (`tools/context-audit.mjs`, `tools/skill-lock.mjs`): costly, duplicate, drifted or broken skills and servers; keep, disable or remove with undo |
-| `skills/mcp-server/` | Building an MCP server: decide the acts first, read the current spec, write the tool contract before the code, bind secrets to hosts, limits, tests without a model |
 | `skills/plain-words/` | Text people read (docs, commits, pull request text, comments): one job per text, the result first, exact names, and a list of filler to cut |
-| `skills/rules-for-agents/` | Text an agent follows: code before prose, one place per rule, "when, what, why", a description that works as a trigger, and a case that fails first (`tools/eval-red.mjs`) |
 | `skills/plan-interview/` | Interviews the person until no decision in a plan is open: one question at a time with a recommended answer; headless runs take the recommendation and list it as an assumption |
 | `skills/smallest-change/` | The least code that fully meets the requirement; deliberate shortcuts are marked `shortcut:` with the condition that removes them, so `grep` lists the debt |
 | `hooks/outward-guard.mjs` | Autonomy in code. Reads and local edits run alone; push, repo, secret, issue, deploy and HTTP writes ask; irreversible commands are refused. Lexes the command in one pass and sees through wrappers (`sh -c`, `eval`, `$(…)`, `| sh`, quoted or aliased programs, git global options), so it judges what the shell runs, not what a file mentions; an unrecognised wrapper or a command over 20 000 characters asks. MCP tools ask unless their name is read-only; WebFetch asks on data-shaped URLs. The log keeps the decision, a hash and program names, never the command |
