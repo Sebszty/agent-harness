@@ -1,0 +1,25 @@
+{
+  "name": "agent-harness",
+  "displayName": "agent-harness guard",
+  "version": "0.1.0",
+  "description": "Asks before a push, deploy, secret change or HTTP write, and refuses a force-push to main: the autonomy line enforced by a hook, not by the prompt.",
+  "author": { "name": "Sebastian Sztyper", "url": "https://github.com/Sebszty" },
+  "homepage": "https://github.com/Sebszty/agent-harness",
+  "repository": "https://github.com/Sebszty/agent-harness",
+  "license": "MIT",
+  "keywords": ["guardrails", "hooks", "security", "evals"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|WebFetch|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}\"/hooks/outward-guard.mjs || { echo \"outward-guard did not run, so the call is blocked (fail closed)\" >&2; exit 2; }",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

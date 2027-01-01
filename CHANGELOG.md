@@ -6,6 +6,8 @@ as the change.
 
 ## Unreleased
 
+- Claude Code plugin: `.claude-plugin/plugin.json` and `marketplace.json` install the outward guard and the `dep-fix`
+  skill with `/plugin install agent-harness --marketplace Sebszty/agent-harness`, nothing copied into the project.
 - README: a "Teams" section for the paid Team License (team guard with GitLab, GitHub, AWS, Stripe and Jira presets);
   it names the commands the core guard lets run alone.
 - Four task skills, installed with the rest: `dep-fix`, `memory-review`, `skill-audit`, `mcp-server`.

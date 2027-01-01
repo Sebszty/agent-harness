@@ -37,6 +37,16 @@ Zero npm dependencies. To remove it, delete the copied folders (`hooks/ tools/ w
 and the harness skills in `.claude/skills/`: `gated-contract`, `decision-record`, `task-flow`, `dep-fix`,
 `memory-review`, `skill-audit`, `mcp-server`).
 
+Only want the guard that asks before a push, deploy, secret change or HTTP write? It installs as a Claude Code plugin,
+with nothing copied into the project (Claude Code 2.1.275 or later):
+
+```
+/plugin install agent-harness --marketplace Sebszty/agent-harness
+```
+
+The plugin holds `hooks/outward-guard.mjs` and the `dep-fix` skill; the task flow, evals, queue and the other guards
+need the install above.
+
 ### task-flow: from story to verified change, checked by code
 
 One skill, five stages, each checked by code before the next starts:

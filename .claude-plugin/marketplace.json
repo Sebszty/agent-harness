@@ -1,0 +1,17 @@
+{
+  "name": "agent-harness",
+  "description": "agent-harness: guardrails for coding agents, enforced by hooks.",
+  "owner": {
+    "name": "Sebastian Sztyper"
+  },
+  "plugins": [
+    {
+      "name": "agent-harness",
+      "source": "./",
+      "description": "The outward guard as a plugin: asks before a push, deploy, secret change or HTTP write. The full harness (task flow, evals, queue) installs with install.sh.",
+      "skills": [
+        "./skills/dep-fix"
+      ]
+    }
+  ]
+}
