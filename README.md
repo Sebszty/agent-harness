@@ -38,7 +38,7 @@ Then open the project in Claude Code: the hooks are active, `/task-flow` builds 
 Fill the `TODO` lines in the new `CLAUDE.md`. Needs Node 22+, Python 3 and Claude Code; `gh` only for the CI worker.
 Zero npm dependencies. To remove it, delete the copied folders (`hooks/ tools/ workers/ schedules/ evals/ templates/ factory/`
 and the harness skills in `.claude/skills/`: `gated-contract`, `decision-record`, `task-flow`, `dep-fix`,
-`memory-review`, `skill-audit`, `mcp-server`).
+`memory-review`, `skill-audit`, `mcp-server`, `plain-words`, `rules-for-agents`, `plan-interview`, `smallest-change`).
 
 Only want the guard that asks before a push, deploy, secret change or HTTP write? It installs as a Claude Code plugin,
 with nothing copied into the project (Claude Code 2.1.275 or later):
@@ -200,7 +200,7 @@ flowchart TB
   H([Human<br/>terminal · phone])
 
   subgraph Main["Main agent session · Claude Code (Codex through hooks/adapt.mjs)"]
-    SK["Skills<br/>gated-contract · task-flow · decision-record<br/>dep-fix · memory-review · skill-audit · mcp-server"]
+    SK["Skills<br/>gated-contract · task-flow · decision-record<br/>dep-fix · memory-review · skill-audit · mcp-server<br/>plain-words · rules-for-agents · plan-interview · smallest-change"]
     PRE["PreToolUse hooks, fail closed<br/>outward-guard · protect-guard<br/>boundary-guard · skill-gate"]
     POST["PostToolUse<br/>after-edit: format, lint"]
     STOP["Stop hooks<br/>recheck-stop · runs-stop"]
@@ -275,6 +275,10 @@ real failures and the rules they produced: [docs/case-studies.md](docs/case-stud
 | `skills/memory-review/` | A person's review of `KEEP.md` with use counts from `tools/runs.mjs`: delete, promote into a rule with an eval, merge or keep; a dry-run plan first, changes only after a yes |
 | `skills/skill-audit/` | Guided audit of what a session loads (`tools/context-audit.mjs`, `tools/skill-lock.mjs`): costly, duplicate, drifted or broken skills and servers; keep, disable or remove with undo |
 | `skills/mcp-server/` | Building an MCP server: decide the acts first, read the current spec, write the tool contract before the code, bind secrets to hosts, limits, tests without a model |
+| `skills/plain-words/` | Text people read (docs, commits, pull request text, comments): one job per text, the result first, exact names, and a list of filler to cut |
+| `skills/rules-for-agents/` | Text an agent follows: code before prose, one place per rule, "when, what, why", a description that works as a trigger, and a case that fails first (`tools/eval-red.mjs`) |
+| `skills/plan-interview/` | Interviews the person until no decision in a plan is open: one question at a time with a recommended answer; headless runs take the recommendation and list it as an assumption |
+| `skills/smallest-change/` | The least code that fully meets the requirement; deliberate shortcuts are marked `shortcut:` with the condition that removes them, so `grep` lists the debt |
 | `hooks/outward-guard.mjs` | Autonomy in code. Reads and local edits run alone; push, repo, secret, issue, deploy and HTTP writes ask; irreversible commands are refused. Lexes the command in one pass and sees through wrappers (`sh -c`, `eval`, `$(…)`, `| sh`, quoted or aliased programs, git global options), so it judges what the shell runs, not what a file mentions; an unrecognised wrapper or a command over 20 000 characters asks. MCP tools ask unless their name is read-only; WebFetch asks on data-shaped URLs. The log keeps the decision, a hash and program names, never the command |
 | `hooks/outward-tools.json` | What the guard reads besides its built-in rules: MCP tool-name patterns that ask (send, post, create, delete…) and the hosts a shell or inline-script HTTP write may reach without asking |
 | `hooks/protect-guard.mjs` | The guards protect themselves: file tools and recognised shell writes may not change the hooks, settings, evals, checker scripts, policy tables, approvals, the skill lock and overrides, ticket claims and the runner table, boundary files, the task queue's state or `~/.sealed`. A maintainer sets `HARNESS_MAINTAINER=1` before starting Claude Code; settings also ask for these paths as a second layer. Every guard hook fails closed (a missing or crashing script blocks) |

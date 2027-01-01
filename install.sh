@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copy the harness into a project: hooks, tools, workers, schedules, evals, templates, the gated-contract,
-# decision-record, task-flow and four task skills (dep-fix, memory-review, skill-audit, mcp-server), hook settings and a CLAUDE.md template. Never overwrites an existing file; prints what it skipped.
+# decision-record, task-flow and eight task skills (dep-fix, memory-review, skill-audit, mcp-server, plain-words, rules-for-agents, plan-interview, smallest-change), hook settings and a CLAUDE.md template. Never overwrites an existing file; prints what it skipped.
 # usage: ./install.sh [--merge-by-hand] <project dir>
 # The guard wiring is all or nothing: .claude/settings.json points hooks at scripts (hooks/*.mjs, factory/*.mjs), and a
 # settings file that names a script this run did not install is a guard that fails or runs someone else's code. So when
@@ -39,7 +39,7 @@ if [ -n "${conflicts// /}" ]; then
 fi
 
 for d in hooks tools workers schedules evals templates factory; do copy "$d" "$d"; done
-for s in gated-contract decision-record task-flow dep-fix memory-review skill-audit mcp-server; do copy "skills/$s" ".claude/skills/$s"; done
+for s in gated-contract decision-record task-flow dep-fix memory-review skill-audit mcp-server plain-words rules-for-agents plan-interview smallest-change; do copy "skills/$s" ".claude/skills/$s"; done
 if [ -z "${conflicts// /}" ]; then
   copy "$settings" "$settings"
   for s in $scripts; do [ -f "$dst/$s" ] || { echo "error: $settings points at $s, which was not installed"; rm -f "$dst/$settings"; exit 3; }; done
