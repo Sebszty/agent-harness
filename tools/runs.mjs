@@ -4,7 +4,8 @@
 //   node tools/runs.mjs new <slug> [--title "..."] < first-prompt.txt   create the record; the Goal is the prompt, word
 //                                                                       for word, with key shapes hidden
 //   node tools/runs.mjs check [<file>...]      every record (or those named) has its sections, a Goal and a Progress
-//                                              box, and each "Used" line names exactly one KEEP.md line; exit 1 if not
+//                                              box, and each "Used" line names exactly one KEEP.md line; every KEEP.md
+//                                              finding opens with "Before you" or "When"; exit 1 if not
 //   node tools/runs.mjs used [--stale <days>]  per KEEP.md finding: how many records used it and when last; with
 //                                              --stale, the findings no record used in that many days (a proposal to
 //                                              merge or remove, never an edit)
@@ -45,7 +46,8 @@ function uses(text, keep) {
 
 function check(files) {
   const keep = findings();
-  const problems = [];
+  // A finding is read before a task, so it says which task: it opens with "Before you …" or "When …".
+  const problems = keep.filter((k) => !/^- (Before|When) /.test(k)).map((k) => `KEEP.md: "${k.slice(2, 50)}…" does not open with "Before you" or "When" (when does it apply?)`);
   for (const f of files) {
     const text = readFileSync(join(runsDir, f), 'utf8');
     for (const s of SECTIONS) if (section(text, s) === null) problems.push(`${f}: no "## ${s}" section`);
